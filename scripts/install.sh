@@ -25,6 +25,12 @@ fi
 
 echo "==> Installing $BIN"
 mkdir -p "$(dirname "$BIN")" "$(dirname "$CONFIG")" "$(dirname "$PLIST")" "$(dirname "$LOG")"
+# Replace a symlink into the build folder with a real copy, so rebuilding
+# doesn't change the program the LaunchAgent runs (or its code signature).
+if [[ -L "$BIN" ]]; then
+  echo "    replacing symlink $BIN -> $(readlink "$BIN")"
+  rm -f "$BIN"
+fi
 install -m 755 "$ROOT/.build/release/gesturebtn" "$BIN"
 # A stable identifier helps macOS keep permission grants across rebuilds.
 codesign --force --sign - --identifier "$LABEL" "$BIN"

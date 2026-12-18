@@ -199,11 +199,12 @@ divertable 0x00C3.
 | `setCidReporting` | Echoes the request. 0x23 → readback 0x01 (diverted); 0x33 → readback 0x11 (diverted + rawXY); 0x22 → readback 0x00 (restored). |
 | Latency | An idle mouse answers in 0.3–1.1 s (radio wake). Empty or offline slots fail in about 2 ms with HID++ 1.0 error 0x09 or 0x04. Discovery pings and the restore on exit therefore use 2 s timeouts. |
 | Receiver notifications (§5.6) | The flags register read 0x000000 (wireless notifications **off**) on all four receivers; `gesturebtn` enables the flag. |
+| Real clicks (2026-12-18) | `run` with `onPress` = `openApp Mission Control`: each press opened or closed Mission Control. |
 
 **Not yet verified:**
 
-- press/release events from real clicks, and the plan's §9.2 checklist (power cycle,
-  sleep, Easy-Switch, receiver replug, Mac sleep, 8 h soak),
+- the plan's §9.2 checklist (power cycle, sleep, Easy-Switch, receiver replug, Mac
+  sleep, 8 h soak),
 - what 0x41 and 0x1D4B notifications look like on reconnect,
 - Bluetooth LE (this mouse is on Bolt),
 - the rawXY dy sign (negative = up is assumed).
