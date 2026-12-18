@@ -1,0 +1,22 @@
+{
+  "_comment": "gesturebtn config. Copy to ~/.config/gesturebtn/config.json. Fields starting with _ are ignored. Action types: shell, openApp, keystroke (keystroke needs Accessibility permission).",
+
+  "gestureButton": {
+    "onPress":   { "type": "openApp", "name": "Mission Control" },
+    "onRelease": null
+  },
+
+  "gestures": {
+    "_comment": "When enabled, the button is held and swiped; gestureButton actions are ignored and the cursor doesn't move while the button is held.",
+    "enabled": false,
+    "threshold": 50,
+    "tap":   { "type": "openApp", "name": "Mission Control" },
+    "up":    { "type": "keystroke", "key": "up",    "modifiers": ["ctrl"] },
+    "down":  { "type": "keystroke", "key": "down",  "modifiers": ["ctrl"] },
+    "left":  { "type": "keystroke", "key": "left",  "modifiers": ["ctrl"] },
+    "right": { "type": "keystroke", "key": "right", "modifiers": ["ctrl"] }
+  },
+
+  "watchdogSeconds": 120,
+  "logLevel": "info"
+}

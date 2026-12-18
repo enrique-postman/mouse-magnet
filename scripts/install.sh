@@ -1,0 +1,55 @@
+#!/bin/bash
+# Builds gesturebtn, installs it to ~/.local/bin, installs the example config if
+# there is none, and loads a LaunchAgent so it runs at login.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+LABEL="com.local.gesturebtn"
+DOMAIN="gui/$(id -u)"
+BIN="$HOME/.local/bin/gesturebtn"
+CONFIG="$HOME/.config/gesturebtn/config.json"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+LOG="$HOME/Library/Logs/gesturebtn.log"
+
+echo "==> Building (release)"
+"$ROOT/scripts/swift.sh" build -c release --product gesturebtn
+
+if launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
+  echo "==> Stopping the running copy"
+  launchctl bootout "$DOMAIN/$LABEL" || true
+  for _ in {1..50}; do
+    launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1 || break
+    sleep 0.1
+  done
+fi
+
+echo "==> Installing $BIN"
+mkdir -p "$(dirname "$BIN")" "$(dirname "$CONFIG")" "$(dirname "$PLIST")" "$(dirname "$LOG")"
+install -m 755 "$ROOT/.build/release/gesturebtn" "$BIN"
+# A stable identifier helps macOS keep permission grants across rebuilds.
+codesign --force --sign - --identifier "$LABEL" "$BIN"
+
+if [[ -f "$CONFIG" ]]; then
+  echo "==> Keeping existing config $CONFIG"
+else
+  echo "==> Installing example config to $CONFIG"
+  cp "$ROOT/support/config.example.json" "$CONFIG"
+fi
+"$BIN" check-config --config "$CONFIG"
+
+echo "==> Loading LaunchAgent $PLIST"
+sed "s|__HOME__|$HOME|g" "$ROOT/support/$LABEL.plist" > "$PLIST"
+plutil -lint "$PLIST" >/dev/null
+launchctl bootstrap "$DOMAIN" "$PLIST"
+
+cat <<EOF
+
+Installed. gesturebtn now runs at login.
+  Log:     $LOG   (tail -f "$LOG")
+  Config:  $CONFIG   (edit, then: launchctl kill HUP $DOMAIN/$LABEL)
+  Status:  launchctl print $DOMAIN/$LABEL | head -20
+  Remove:  $ROOT/scripts/uninstall.sh
+
+If keystroke actions do nothing, add $BIN under System Settings →
+Privacy & Security → Accessibility.
+EOF
