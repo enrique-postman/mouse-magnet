@@ -1,12 +1,15 @@
 SWIFT := scripts/swift.sh
 
-.PHONY: build release test install uninstall clean
+.PHONY: build release app test install uninstall clean
 
 build:
 	$(SWIFT) build
 
 release:
 	$(SWIFT) build -c release --product gesturebtn
+
+app:
+	scripts/build-app.sh
 
 test:
 	$(SWIFT) test

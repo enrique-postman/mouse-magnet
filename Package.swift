@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .executable(name: "gesturebtn", targets: ["gesturebtn"]),
+        .executable(name: "gesturebtn-ui", targets: ["gesturebtn-ui"]),
     ],
     targets: [
         // Pure Swift: HID++ packets, session logic, 0x1B04 helpers, gesture
@@ -22,6 +23,9 @@ let package = Package(
                 .linkedFramework("ApplicationServices"),
             ]
         ),
+
+        // SwiftUI editor for the config file. scripts/build-app.sh wraps it in an .app.
+        .executableTarget(name: "gesturebtn-ui", dependencies: ["GestureCore"]),
 
         .testTarget(name: "GestureCoreTests", dependencies: ["GestureCore"]),
     ]
