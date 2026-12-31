@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds gesturebtn, installs it to ~/.local/bin, installs the example config if
-# there is none, and loads a LaunchAgent so it runs at login.
+# there is none, and loads a LaunchAgent so it runs at login. Also installs the
+# settings app to ~/Applications.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,9 +11,11 @@ BIN="$HOME/.local/bin/gesturebtn"
 CONFIG="$HOME/.config/gesturebtn/config.json"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG="$HOME/Library/Logs/gesturebtn.log"
+APP="$HOME/Applications/Mouse Magnet.app"
 
 echo "==> Building (release)"
 "$ROOT/scripts/swift.sh" build -c release --product gesturebtn
+"$ROOT/scripts/build-app.sh"
 
 if launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
   echo "==> Stopping the running copy"
@@ -43,6 +46,11 @@ else
 fi
 "$BIN" check-config --config "$CONFIG"
 
+echo "==> Installing $APP"
+mkdir -p "$(dirname "$APP")"
+rm -rf "$APP"
+cp -R "$ROOT/.build/Mouse Magnet.app" "$APP"
+
 echo "==> Loading LaunchAgent $PLIST"
 sed "s|__HOME__|$HOME|g" "$ROOT/support/$LABEL.plist" > "$PLIST"
 plutil -lint "$PLIST" >/dev/null
@@ -53,6 +61,7 @@ cat <<EOF
 Installed. gesturebtn now runs at login.
   Log:     $LOG   (tail -f "$LOG")
   Config:  $CONFIG   (edit, then: launchctl kill HUP $DOMAIN/$LABEL)
+  App:     $APP   (edits the config for you)
   Status:  launchctl print $DOMAIN/$LABEL | head -20
   Remove:  $ROOT/scripts/uninstall.sh
 

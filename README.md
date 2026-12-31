@@ -70,6 +70,22 @@ removes it.
 > delete those files, or reinstall the Command Line Tools:
 > `sudo rm /Library/Developer/CommandLineTools/usr/lib/swift/pm/{ManifestAPI/PackageDescription,PluginAPI/PackagePlugin}.swiftmodule/*.private.swiftinterface`
 
+## Settings app
+
+**Mouse Magnet** is a small SwiftUI window for editing the config file described
+[below](#config). `make install` puts it in `~/Applications`. To try it without installing:
+
+```bash
+make app && open ".build/Mouse Magnet.app"
+```
+
+It edits the fields the config file already has and nothing else. Saving writes the file
+and tells the background agent to reload it. It accepts and rejects the same values as
+`gesturebtn`. `_` comments and unchanged values are kept, but the file is reformatted, with
+keys in alphabetical order. If the file has an error, the app shows it and leaves the file
+alone. To edit another file, add `--args --config PATH` to the `open` command (the agent
+isn't reloaded then).
+
 ## Commands
 
 | Command | What it does |
@@ -158,14 +174,15 @@ movement below `threshold` is a `tap`; otherwise the dominant direction wins.
 1. builds a release binary,
 2. installs it to `~/.local/bin/gesturebtn` and signs it ad hoc,
 3. copies the example config, if you have no config yet,
-4. installs `~/Library/LaunchAgents/com.local.gesturebtn.plist`,
-5. starts it with `launchctl bootstrap`.
+4. installs the settings app to `~/Applications/Mouse Magnet.app`,
+5. installs `~/Library/LaunchAgents/com.local.gesturebtn.plist`,
+6. starts it with `launchctl bootstrap`.
 
 | | |
 |---|---|
 | Log | `~/Library/Logs/gesturebtn.log`, or `log stream --predicate 'subsystem == "com.local.gesturebtn"'` |
 | Reload config | `launchctl kill HUP gui/$(id -u)/com.local.gesturebtn` |
-| Remove | `make uninstall` (stops it, restores the button, removes the binary and plist; keeps config and log) |
+| Remove | `make uninstall` (stops it, restores the button, removes the binary, app and plist; keeps config and log) |
 
 ## Staying diverted
 
@@ -224,6 +241,7 @@ Sources/GestureCore/      pure Swift (no IOKit/AppKit), unit-tested
   GestureClassifier.swift rawXY → tap/up/down/left/right
   KeyCodes.swift          key names → macOS virtual key codes
   Config.swift            config model, strict decoding, precise errors
+  ConfigEditing.swift     applies edits to an existing config file
 Sources/gesturebtn/       macOS executable
   IOKitTransport.swift    IOHIDDevice transport (non-exclusive)
   DeviceWatcher.swift     IOHIDManager matching/removal
@@ -231,7 +249,11 @@ Sources/gesturebtn/       macOS executable
   ActionRunner.swift      shell / openApp / keystroke
   SystemPower.swift       Mac wake notifications
   Permissions.swift, Log.swift, Commands.swift, CLI.swift, main.swift
-Tests/GestureCoreTests/   58 tests: packets, session (mock transport), discovery (fake mouse/receiver), config
-support/                  LaunchAgent template, example config
-scripts/                  swift.sh (toolchain wrapper), install.sh, uninstall.sh
+Sources/gesturebtn-ui/    SwiftUI settings app
+  App.swift               menus, window, unsaved-changes prompt
+  ConfigEditor.swift      load, save, reload the agent
+  ContentView.swift, ActionRow.swift
+Tests/GestureCoreTests/   64 tests: packets, session (mock transport), discovery (fake mouse/receiver), config
+support/                  LaunchAgent template, example config, app Info.plist
+scripts/                  swift.sh (toolchain wrapper), build-app.sh, install.sh, uninstall.sh
 ```

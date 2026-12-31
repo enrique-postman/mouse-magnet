@@ -50,6 +50,21 @@ public enum KeyCodes {
         return table[squashed]
     }
 
+    /// Every key once, by its main name, grouped and ordered for a menu.
+    public static let menu: [(title: String, keys: [String])] = [
+        ("Arrows", ["up", "down", "left", "right"]),
+        ("Editing and navigation", ["space", "return", "tab", "escape", "delete", "forwarddelete",
+                                    "home", "end", "pageup", "pagedown", "help"]),
+        ("Letters", "abcdefghijklmnopqrstuvwxyz".map(String.init)),
+        ("Digits", "0123456789".map(String.init)),
+        ("Function keys", (1...20).map { "f\($0)" }),
+        ("Punctuation", ["minus", "equal", "leftbracket", "rightbracket", "backslash", "semicolon",
+                         "quote", "comma", "period", "slash", "grave"]),
+        ("Keypad", (0...9).map { "keypad\($0)" }
+            + ["keypaddecimal", "keypadplus", "keypadminus", "keypadmultiply", "keypaddivide",
+               "keypadequals", "keypadenter", "keypadclear"]),
+    ]
+
     /// Arrow keys: real keyboards send them with the numeric-pad and fn flags set.
     public static func isArrow(_ code: UInt16) -> Bool {
         (0x7B...0x7E).contains(code)
